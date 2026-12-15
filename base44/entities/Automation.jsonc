@@ -1,0 +1,171 @@
+{
+  "type": "object",
+  "name": "Automation",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "combat",
+        "narrative",
+        "exploration",
+        "horror",
+        "economy",
+        "generic"
+      ],
+      "enumColors": [
+        "red",
+        "purple",
+        "green",
+        "pink",
+        "yellow",
+        "gray"
+      ],
+      "default": "narrative"
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "combat_start",
+        "combat_end",
+        "round_start",
+        "turn_end",
+        "damage_taken",
+        "heal_received",
+        "manual"
+      ],
+      "enumColors": [
+        "red",
+        "gray",
+        "blue",
+        "blue",
+        "pink",
+        "green",
+        "purple"
+      ],
+      "default": "manual"
+    },
+    "match_mode": {
+      "type": "string",
+      "enum": [
+        "all",
+        "any"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ],
+      "default": "all"
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "priority": {
+      "type": "number",
+      "default": 0
+    },
+    "run_limit": {
+      "type": "number",
+      "default": 0
+    },
+    "cooldown_minutes": {
+      "type": "number",
+      "default": 0
+    },
+    "run_count": {
+      "type": "number",
+      "default": 0
+    },
+    "last_run_at": {
+      "type": "string"
+    },
+    "log": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "table_id": {
+      "type": "string"
+    },
+    "gm_id": {
+      "type": "string"
+    },
+    "member_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "archived": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  },
+  "required": []
+}
