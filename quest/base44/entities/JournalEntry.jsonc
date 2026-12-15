@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "name": "JournalEntry",
+  "properties": {
+    "table_id": {
+      "type": "string"
+    },
+    "gm_id": {
+      "type": "string"
+    },
+    "member_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "event",
+        "xp",
+        "item",
+        "note"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "default": "event"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "players",
+        "gm"
+      ],
+      "enumColors": [
+        "green",
+        "purple"
+      ],
+      "default": "players"
+    },
+    "author_name": {
+      "type": "string"
+    },
+    "occurred_at": {
+      "type": "string"
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.visibility": "players"
+            },
+            {
+              "data.member_ids": "{{user.id}}"
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

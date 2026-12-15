@@ -1,0 +1,127 @@
+{
+  "type": "object",
+  "name": "NarrativeState",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "clock",
+        "flag"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "clock"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "segments": {
+      "type": "number",
+      "default": 6
+    },
+    "progress": {
+      "type": "number",
+      "default": 0
+    },
+    "value": {
+      "type": "string"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "players",
+        "gm"
+      ],
+      "enumColors": [
+        "green",
+        "purple"
+      ],
+      "default": "players"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "table_id": {
+      "type": "string"
+    },
+    "gm_id": {
+      "type": "string"
+    },
+    "member_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "archived": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.visibility": "players"
+            },
+            {
+              "data.member_ids": "{{user.id}}"
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  },
+  "required": []
+}

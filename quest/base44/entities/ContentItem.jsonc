@@ -1,0 +1,103 @@
+{
+  "type": "object",
+  "name": "ContentItem",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "class",
+        "skill",
+        "ability",
+        "condition",
+        "item",
+        "enemy",
+        "scenario"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "pink",
+        "red",
+        "gray"
+      ],
+      "default": "item"
+    },
+    "description": {
+      "type": "string"
+    },
+    "system_key": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "personal",
+        "table"
+      ],
+      "enumColors": [
+        "purple",
+        "green"
+      ],
+      "default": "personal"
+    },
+    "table_id": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "archived": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
