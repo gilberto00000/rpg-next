@@ -1,0 +1,126 @@
+{
+  "type": "object",
+  "name": "DiceRoll",
+  "properties": {
+    "table_id": {
+      "type": "string"
+    },
+    "table_name": {
+      "type": "string"
+    },
+    "gm_id": {
+      "type": "string"
+    },
+    "member_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "roller_name": {
+      "type": "string"
+    },
+    "character_name": {
+      "type": "string"
+    },
+    "formula": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "modifier": {
+      "type": "number",
+      "default": 0
+    },
+    "total": {
+      "type": "number"
+    },
+    "successes": {
+      "type": "number"
+    },
+    "difficulty": {
+      "type": "number"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "public",
+        "private",
+        "gm"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "purple"
+      ],
+      "default": "public"
+    },
+    "system_key": {
+      "type": "string"
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "$and": [
+            {
+              "data.visibility": "public"
+            },
+            {
+              "data.member_ids": "{{user.id}}"
+            }
+          ]
+        },
+        {
+          "data.gm_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

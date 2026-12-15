@@ -1,0 +1,64 @@
+x-django: &django
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment:
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Execute make init}
+    MONGO_URI: mongodb://mongo:27017
+    MONGO_DB: ${MONGO_DB:-quest}
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+    EMAIL_HOST: ${EMAIL_HOST:-mailpit}
+    EMAIL_PORT: ${EMAIL_PORT:-1025}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    EMAIL_USE_TLS: ${EMAIL_USE_TLS:-0}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-conta@quest.local}
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - media:/app/backend/media
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025"]
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - database:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 15
+  migrate:
+    <<: *django
+    command: python manage.py migrate --noinput
+    depends_on:
+      mongo:
+        condition: service_healthy
+  api:
+    <<: *django
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  worker:
+    <<: *django
+    command: celery -A config worker -l INFO --concurrency=2
+    depends_on: [api, mailpit]
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  database:
+  media:

@@ -1,0 +1,772 @@
+openapi: 3.0.3
+info:
+  title: RPG Manager
+  version: '1.0'
+paths:
+  /api/actions/{action}/:
+    post:
+      operationId: actions_create
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      tags:
+      - actions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/csrf/:
+    get:
+      operationId: csrf_retrieve
+      tags:
+      - csrf
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/forgot-password/:
+    post:
+      operationId: forgot_password_create
+      tags:
+      - forgot-password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailFormRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailFormRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailFormRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailForm'
+          description: ''
+  /api/login/:
+    post:
+      operationId: login_create
+      tags:
+      - login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credentials'
+          description: ''
+  /api/logout/:
+    post:
+      operationId: logout_create
+      tags:
+      - logout
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/me/:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Personal'
+          description: ''
+    patch:
+      operationId: me_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalRequest'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Personal'
+          description: ''
+  /api/mfa/:
+    post:
+      operationId: mfa_create
+      tags:
+      - mfa
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MFAFormRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MFAFormRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MFAFormRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFAForm'
+          description: ''
+  /api/records/{kind}/:
+    get:
+      operationId: list_records
+      parameters:
+      - in: query
+        name: filter
+        schema:
+          type: string
+        description: JSON, por exemplo {"table_id":"uuid"}
+      - in: path
+        name: kind
+        schema:
+          type: string
+          enum:
+          - Automation
+          - BattleMap
+          - Character
+          - Combat
+          - ContentItem
+          - DiceRoll
+          - GameSession
+          - GameSystem
+          - GameTable
+          - JournalEntry
+          - NarrativeState
+        required: true
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: sort
+        schema:
+          type: string
+      tags:
+      - records
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: {}
+          description: ''
+    post:
+      operationId: records_create
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+          enum:
+          - Automation
+          - BattleMap
+          - Character
+          - Combat
+          - ContentItem
+          - DiceRoll
+          - GameSession
+          - GameSystem
+          - GameTable
+          - JournalEntry
+          - NarrativeState
+        required: true
+      tags:
+      - records
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/records/{kind}/{uid}/:
+    get:
+      operationId: record_detail
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: uid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - records
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    patch:
+      operationId: records_partial_update
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: uid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - records
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: records_destroy
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: uid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - records
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
+  /api/refresh/:
+    post:
+      operationId: refresh_create
+      tags:
+      - refresh
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/register/:
+    post:
+      operationId: register_create
+      tags:
+      - register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credentials'
+          description: ''
+  /api/reset-password/:
+    post:
+      operationId: reset_password_create
+      tags:
+      - reset-password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetFormRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetFormRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetFormRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetForm'
+          description: ''
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - cookieJWT: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/upload/:
+    post:
+      operationId: upload_create
+      tags:
+      - upload
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadFormRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadFormRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadFormRequest'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadForm'
+          description: ''
+components:
+  schemas:
+    ActionEnum:
+      enum:
+      - start
+      - confirm
+      - disable
+      type: string
+      description: |-
+        * `start` - start
+        * `confirm` - confirm
+        * `disable` - disable
+    Credentials:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        full_name:
+          type: string
+          maxLength: 150
+      required:
+      - email
+    CredentialsRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{6}$
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+      required:
+      - email
+      - password
+    EmailForm:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 150
+      required:
+      - email
+    EmailFormRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 150
+      required:
+      - email
+    MFAForm:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        challenge:
+          type: string
+          maxLength: 512
+      required:
+      - action
+    MFAFormRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{6}$
+        challenge:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - action
+      - password
+    PatchedPersonalRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+        bio:
+          type: string
+          maxLength: 3000
+        avatar_url:
+          type: string
+          maxLength: 2048
+    Personal:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 150
+        bio:
+          type: string
+          maxLength: 3000
+        avatar_url:
+          type: string
+          maxLength: 2048
+      required:
+      - avatar_url
+      - bio
+      - full_name
+    ResetForm:
+      type: object
+      properties:
+        uid:
+          type: string
+          maxLength: 24
+        token:
+          type: string
+          maxLength: 128
+      required:
+      - token
+      - uid
+    ResetFormRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+          maxLength: 24
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+      required:
+      - password
+      - token
+      - uid
+    UploadForm:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    UploadFormRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+  securitySchemes:
+    cookieJWT:
+      type: apiKey
+      in: cookie
+      name: access

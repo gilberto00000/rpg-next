@@ -1,0 +1,15 @@
+.git
+.env*
+.venv
+.data
+**/node_modules
+**/.next
+**/__pycache__
+frontend/src
+backend/rules
+backend/media
+*.tsbuildinfo
+
+**/*.tsbuildinfo
+**/.env*
+.ruff_cache

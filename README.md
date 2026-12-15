@@ -16,3 +16,8 @@ Abra http://localhost:3000. Cadastre classes, itens e habilidades antes de assoc
 
 ## Limites
 Aplicação local de usuário único, sem autenticação; não exponha publicamente. Não inclui migração automática dos registros SQLite, campanhas, chat ou mesas online. Não foi executado teste integrado neste ambiente.
+
+## RPG Manager com Django
+
+A versão com campanhas, mesas virtuais e autenticação está em [quest](quest/README.md). Para executá-la com Docker Compose, entre em `quest` e rode `make up`. Libere as portas 3000, 8000 e 8025 antes de iniciar.
+

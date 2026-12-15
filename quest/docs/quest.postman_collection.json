@@ -1,0 +1,529 @@
+{
+  "info": {
+    "name": "RPG Manager",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "table",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Iniciar CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/csrf/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              "pm.collectionVariables.set(\"csrf\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cadastrar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/register/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\", \"full_name\": \"Mestre\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entrar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/login/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/me/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Renovar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/refresh/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Criar mesa",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/records/GameTable/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Expedição\", \"invite_code\": \"{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}{{$randomAlphaNumeric}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              "pm.collectionVariables.set(\"table\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar mesas",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/records/GameTable/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Renomear",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/records/GameTable/{{table}}/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Expedição ao norte\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Excluir logicamente",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/records/GameTable/{{table}}/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sair",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/logout/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Segurança • executar manualmente com sessão e CSRF",
+      "item": [
+        {
+          "name": "Solicitar recuperação",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/forgot-password/",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar nova senha",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/reset-password/",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"uid\": \"{{uid}}\", \"token\": \"{{resetToken}}\", \"password\": \"{{newPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar MFA",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/mfa/",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\": \"start\", \"password\": \"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  "",
+                  "pm.collectionVariables.set(\"challenge\", pm.response.json().challenge);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar MFA",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/mfa/",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\": \"confirm\", \"password\": \"{{password}}\", \"challenge\": \"{{challenge}}\", \"code\": \"{{code}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Entrar com MFA",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/login/",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\", \"code\": \"{{code}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desativar MFA",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/mfa/",
+            "header": [
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrf}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"action\": \"disable\", \"password\": \"{{password}}\", \"code\": \"{{code}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sucesso\", () => pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
