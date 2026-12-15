@@ -4,7 +4,7 @@ from rest_framework.test import APIClient
 from .models import Record
 
 
-@override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True, REQUIRE_EMAIL_CONFIRMATION=False)
 class QuestTests(TransactionTestCase):
     def setUp(self):
         from django.core.cache import cache

@@ -13,7 +13,7 @@ export function DicePad({ onRoll, disabled }) {
   const [label, setLabel] = useState("");
   const [result, setResult] = useState(null);
 
-  const roll = () => {
+  const roll = async () => {
     const rollResult = rollDice(`${count}d${sides}`, {
       advantage: mode === "advantage",
       disadvantage: mode === "disadvantage",
@@ -28,8 +28,8 @@ export function DicePad({ onRoll, disabled }) {
       difficulty: 0,
       outcome: "",
     };
-    setResult(outcome);
-    onRoll?.(outcome, { label, visibility });
+    const official = await onRoll?.({...outcome,mode}, { label, visibility });
+    if(official)setResult(official);
   };
 
   return (

@@ -37,7 +37,7 @@ export function AbilityPanel({ character, rules, table, user, onUpdate, onRolled
     onUpdate(patch);
 
     if (effect) {
-      await logRoll({
+      const recorded=await logRoll({
         table,
         character,
         user,
@@ -52,7 +52,7 @@ export function AbilityPanel({ character, rules, table, user, onUpdate, onRolled
         },
       });
       onRolled?.();
-      toast.success(`${ability.name}: ${effect.total}`);
+      toast.success(`${ability.name}: ${recorded?.total??effect.total}`);
     } else {
       toast.success(`${ability.name} utilizada.`);
     }

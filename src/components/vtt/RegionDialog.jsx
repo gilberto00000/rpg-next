@@ -89,10 +89,12 @@ export default function RegionDialog({ region, open, onOpenChange, onSave }) {
         </div>
 
         <p className="text-[10px] leading-relaxed text-muted-foreground">
-          O servidor aplica o dano, a cura e a condição quando um token entra ou atravessa a região; permanecer dentro
-          não repete o efeito. O custo de deslocamento aparece na régua de distância.
-        </p>
-
+          O custo de deslocamento aparece na régua. Início, fim e pulso são acionados pelo mestre em Interações.</p>
+          <select className="arcane-field" value={form.when||"enter"} onChange={e=>patch("when",e.target.value)}>
+          {[["enter","Entrar ou cruzar"],["exit","Sair"],["cross","Atravessar"],["stay","Mover dentro"],["start","Início do turno"],["end","Fim do turno"],["periodic","Pulso periódico"]].map(([k,label])=><option key={k} value={k}>{label}</option>)}
+          </select>
+          <label className="text-xs">Resistência d20<input className="arcane-field" type="number" min={0} value={form.resist||0} onChange={e=>patch("resist",Number(e.target.value))}/></label>
+          {form.when==="periodic"&&<label>Intervalo em segundos<input className="arcane-field" type="number" min={1} value={form.period||1} onChange={e=>patch("period",Number(e.target.value))}/></label>}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar

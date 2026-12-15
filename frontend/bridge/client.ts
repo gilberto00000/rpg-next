@@ -1,17 +1,21 @@
 let csrf = "";
 let renewing: Promise<unknown> | undefined;
-export async function request(
+const revisions=new Map<string,number>()
+type Resource={id:string,version:number}
+export async function request<T=unknown>(
   path: string,
   method = "GET",
   data?: unknown,
   retry = true,
-): Promise<any> {
-  if (method !== "GET" && !csrf) csrf = (await request("csrf/")).token;
+): Promise<T> {
+  if (method !== "GET" && !csrf) csrf = (await request<{token:string}>("csrf/")).token;
+  const revision=method==="PATCH"||method==="DELETE"?revisions.get(path):undefined;
   const file = data instanceof FormData;
   const r = await fetch("/api/" + path, {
     method,
     headers: {
       "X-CSRFToken": csrf,
+      ...(revision!==undefined?{"If-Match":String(revision)}:{}),
       ...(!file && { "Content-Type": "application/json" }),
     },
     body: file ? data : JSON.stringify(data),
@@ -26,6 +30,13 @@ export async function request(
   const result = await r.json();
   if (!r.ok)
     throw Error(result.detail || Object.values(result).flat().join(" "));
+  if(path.startsWith("records/")){
+    const root=path.split("/").slice(0,2).join("/")
+    for(const row of (Array.isArray(result)?result:[result]) as Resource[]){
+      const key=root+"/"+row.id+"/"
+      if(row.id&&Number.isInteger(row.version))revisions.set(key,Math.max(row.version,revisions.get(key)||0))
+    }
+  }
   return result;
 }
 type Fields = Record<string, unknown>;
@@ -45,10 +56,7 @@ function entity(name: string) {
     update: (id: string, body: Fields) =>
       request(root + id + "/", "PATCH", body),
     delete: (id: string) => request(root + id + "/", "DELETE"),
-    subscribe: (callback: () => void) => {
-      const timer = setInterval(callback, 5000);
-      return () => clearInterval(timer);
-    },
+
   };
 }
 export const base44 = {

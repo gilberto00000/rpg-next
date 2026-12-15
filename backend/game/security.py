@@ -1,20 +1,28 @@
 import base64
 import hashlib
+import secrets
 import time
-from bson import ObjectId
+
 import pyotp
+from bson import ObjectId
 from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
+from django.core import signing
 from django.core.exceptions import ValidationError
+from django.utils.crypto import salted_hmac
+from django.utils.timezone import now
 from rest_framework import serializers
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
-from .accounts import Public, issue
-from .tasks import send_reset
+
+from .accounts import Public, issue, queue_confirmation
+from .models import Profile
+from .security_models import DeviceSession, SecurityEvent
+from .tasks import security_alert, send_reset
 
 
 def cipher():
@@ -22,7 +30,27 @@ def cipher():
     return Fernet(base64.urlsafe_b64encode(key))
 
 
+def digest(code):
+    return salted_hmac("recovery-code", code.lower(), algorithm="sha256").hexdigest()
+
+
 def check_code(profile, code):
+    if len(code) == 16:
+        hashed = digest(code)
+        if hashed not in profile.recovery:
+            raise serializers.ValidationError("Código inválido.")
+        remaining = [item for item in profile.recovery if item != hashed]
+        if not Profile.objects.filter(
+            pk=profile.pk, recovery_version=profile.recovery_version
+        ).update(recovery=remaining, recovery_version=profile.recovery_version + 1):
+            raise serializers.ValidationError("Código já utilizado.")
+        profile.recovery = remaining
+        profile.recovery_version += 1
+        SecurityEvent.objects.create(
+            user=profile.user, action="Código de recuperação utilizado"
+        )
+        security_alert.delay(str(profile.user.pk))
+        return
     step = int(time.time()) // 30
     secret = cipher().decrypt(profile.mfa_secret.encode()).decode()
     if not pyotp.TOTP(secret).verify(code):
@@ -37,7 +65,9 @@ def check_code(profile, code):
 
 
 class MFAForm(serializers.Serializer):
-    action = serializers.ChoiceField(choices=["start", "confirm", "disable"])
+    action = serializers.ChoiceField(
+        choices=["start", "confirm", "disable", "regenerate"]
+    )
     password = serializers.CharField(
         max_length=256, trim_whitespace=False, write_only=True
     )
@@ -61,11 +91,12 @@ class MFA(GenericAPIView):
         action = data["action"]
         code = data.get("code", "")
         if profile.mfa_secret:
-            if action != "disable":
+            if action not in ("disable", "regenerate"):
                 raise serializers.ValidationError("Segundo fator já ativo.")
             check_code(profile, code)
-            profile.mfa_secret = ""
-            profile.last_step = 0
+            if action == "disable":
+                profile.mfa_secret = ""
+                profile.last_step = 0
         elif action == "start":
             secret = pyotp.random_base32()
             payload = f"{user.pk}:{profile.session_version}:{secret}"
@@ -95,9 +126,31 @@ class MFA(GenericAPIView):
             profile.last_step = int(time.time()) // 30
         else:
             raise serializers.ValidationError("Segundo fator inativo.")
+        codes = [secrets.token_hex(8) for _ in range(8)] if profile.mfa_secret else []
+        profile.recovery = [digest(code) for code in codes]
+        profile.recovery_version += 1
         profile.session_version += 1
-        profile.save()
-        return issue(user)
+        fields = [
+            "mfa_secret",
+            "last_step",
+            "session_version",
+            "recovery",
+            "recovery_version",
+        ]
+        if not Profile.objects.filter(
+            pk=profile.pk,
+            session_version=profile.session_version - 1,
+            recovery_version=profile.recovery_version - 1,
+        ).update(**{f: getattr(profile, f) for f in fields}):
+            raise serializers.ValidationError("Configuração alterada. Entre novamente.")
+        SecurityEvent.objects.create(
+            user=user,
+            action="Códigos de recuperação gerados" if codes else "MFA desativado",
+        )
+        result = issue(user, request)
+        result.data["recovery_codes"] = codes
+        result["Cache-Control"] = "no-store"
+        return result
 
 
 class EmailForm(serializers.Serializer):
@@ -147,9 +200,117 @@ class Reset(Public):
             validate_password(data["password"], user)
         except ValidationError as exc:
             raise serializers.ValidationError(exc.messages)
+        previous = user.password
         user.set_password(data["password"])
-        user.save(update_fields=["password"])
+        if not User.objects.filter(pk=user.pk, password=previous).update(
+            password=user.password
+        ):
+            raise serializers.ValidationError("Link inválido ou expirado.")
+        SecurityEvent.objects.create(user=user, action="Senha redefinida")
         profile = user.profile
         profile.session_version += 1
         profile.save(update_fields=["session_version"])
         return Response({"detail": "Senha alterada. Entre com a nova senha."})
+
+
+class Resend(Forgot):
+    def post(self, request):
+        form = self.get_serializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        user = User.objects.filter(
+            username=form.validated_data["email"].lower(), is_active=True
+        ).first()
+        if user and not user.profile.confirmed:
+            queue_confirmation(user)
+        return Response(
+            {
+                "confirmation_required": True,
+                "detail": "Se houver um cadastro pendente, enviaremos um novo link.",
+            },
+            202,
+        )
+
+
+class ConfirmForm(serializers.Serializer):
+    token = serializers.CharField(max_length=1024)
+
+
+class Confirm(Public):
+    serializer_class = ConfirmForm
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "security"
+
+    def post(self, request):
+        form = self.get_serializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        invalid = serializers.ValidationError(
+            "Link inválido ou expirado. Solicite outro."
+        )
+        try:
+            uid, nonce, email = signing.loads(
+                form.validated_data["token"], salt="email-confirmation", max_age=3600
+            )
+        except signing.BadSignature:
+            raise invalid
+        user = User.objects.filter(pk=uid, email=email, is_active=True).first()
+        if not user or not Profile.objects.filter(
+            user=user, confirmed=False, confirmation=nonce
+        ).update(confirmed=True, confirmation=""):
+            raise invalid
+        SecurityEvent.objects.create(user=user, action="E-mail confirmado")
+        return Response({"detail": "E-mail confirmado. Entre com sua senha."})
+
+
+class RevokeForm(serializers.Serializer):
+    sid = serializers.UUIDField(required=False)
+    others = serializers.BooleanField(default=False)
+
+
+class Sessions(GenericAPIView):
+    serializer_class = RevokeForm
+
+    def active(self, request):
+        return DeviceSession.objects.filter(
+            user=request.user,
+            version=request.auth["version"],
+            expires__gt=now(),
+            revoked=False,
+        )
+
+    def get(self, request):
+        return Response(
+            dict(
+                sessions=[
+                    dict(
+                        sid=str(row.sid),
+                        browser=row.browser,
+                        created=row.created,
+                        active_at=row.active_at,
+                        current=str(row.sid) == request.auth["sid"],
+                    )
+                    for row in self.active(request).order_by("-active_at")
+                ],
+                events=list(
+                    SecurityEvent.objects.filter(user=request.user)
+                    .order_by("-created")
+                    .values("action", "created")[:25]
+                ),
+            )
+        )
+
+    def post(self, request):
+        form = self.get_serializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        rows = self.active(request)
+        if data.get("others"):
+            rows = rows.exclude(sid=request.auth["sid"])
+        elif data.get("sid"):
+            rows = rows.filter(sid=data["sid"])
+        else:
+            raise serializers.ValidationError("Informe a sessão.")
+        count = rows.update(revoked=True)
+        SecurityEvent.objects.create(
+            user=request.user, action=f"Sessões revogadas: {count}"
+        )
+        return Response({"revoked": count})

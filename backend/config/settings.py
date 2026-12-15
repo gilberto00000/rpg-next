@@ -80,3 +80,11 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS") == "1"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "RPG Manager <conta@quest.local>")
 EMAIL_TIMEOUT = 10
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"security": "20/min", "recovery": "5/min"}
+
+ASGI_APPLICATION="config.asgi.application"
+CHANNEL_LAYERS={"default": {"BACKEND":"channels_redis.core.RedisChannelLayer","CONFIG":{"hosts":[CELERY_BROKER_URL]}} if os.getenv("REDIS_URL") else {"BACKEND":"channels.layers.InMemoryChannelLayer"}}
+REQUIRE_EMAIL_CONFIRMATION=os.getenv("REQUIRE_EMAIL_CONFIRMATION","1")=="1"
+for provider in ("GOOGLE","DISCORD"):
+    for key in ("CLIENT_ID","CLIENT_SECRET"):
+        name=f"{provider}_{key}"
+        globals()[name]=os.getenv(name,"")

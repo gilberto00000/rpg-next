@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Sparkles } from "lucide-react";
@@ -55,12 +55,7 @@ function NarrativePage() {
     enabled: !!tableId && gm,
   });
 
-  useEffect(() => {
-    const unsubscribe = base44.entities.NarrativeState.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ["narrative", tableId] });
-    });
-    return unsubscribe;
-  }, [queryClient, tableId]);
+
 
   const refreshStates = () => queryClient.invalidateQueries({ queryKey: ["narrative", tableId] });
   const refreshAutomations = () => queryClient.invalidateQueries({ queryKey: ["automations", tableId] });

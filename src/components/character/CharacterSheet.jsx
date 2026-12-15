@@ -1,3 +1,4 @@
+import {SheetPrint} from "./SheetPrint";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -94,6 +95,7 @@ export function CharacterSheet({ character, rules, table, user, isGm, onChanged 
                 {character.table_name} · jogador {character.owner_name}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
+                <SheetPrint character={character} defense={defense}/>
                 <Dialog open={editOpen} onOpenChange={setEditOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" variant="outline" className="gap-1.5">

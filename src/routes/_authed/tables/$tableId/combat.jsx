@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -31,12 +31,7 @@ function CombatPage() {
   const [damageDraft, setDamageDraft] = useState({});
   const fireAutomation = useAutomationRunner(table);
 
-  useEffect(() => {
-    const unsubscribe = base44.entities.Combat.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ["combat", tableId] });
-    });
-    return unsubscribe;
-  }, [queryClient, tableId]);
+
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["combat", tableId] });

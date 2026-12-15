@@ -1,3 +1,4 @@
+import { Providers } from "./Social";
 import { memo, useState } from "react";
 import {
   ArrowRight,
@@ -12,6 +13,8 @@ import {
 } from "lucide-react";
 
 const modes = {
+  confirm: ["Confirme o e-mail", "Confirmar e-mail"],
+  resend: ["Verifique sua caixa", "Reenviar link"],
   login: ["Bem-vindo de volta", "Entrar"],
   register: ["Crie sua conta", "Cadastrar"],
   forgot: ["Recuperar senha", "Enviar link"],
@@ -97,7 +100,7 @@ export function Access({ mode, otp, busy, message, change, submit }) {
               maxLength={150}
             />
           )}
-          {mode !== "reset" && (
+          {!["reset", "confirm"].includes(mode) && (
             <Field
               icon={Mail}
               name="email"
@@ -107,7 +110,7 @@ export function Access({ mode, otp, busy, message, change, submit }) {
               maxLength={150}
             />
           )}
-          {mode !== "forgot" && (
+          {!["forgot", "confirm", "resend"].includes(mode) && (
             <Field
               icon={LockKeyhole}
               name="password"
@@ -122,9 +125,8 @@ export function Access({ mode, otp, busy, message, change, submit }) {
             <Field
               icon={KeyRound}
               name="code"
-              inputMode="numeric"
-              placeholder="Código de 6 dígitos"
-              pattern="[0-9]{6}"
+              placeholder="Código TOTP ou de recuperação"
+              pattern="([0-9]{6}|[a-fA-F0-9]{16})"
               autoFocus
               autoComplete="one-time-code"
             />
@@ -137,6 +139,16 @@ export function Access({ mode, otp, busy, message, change, submit }) {
               onClick={() => change("forgot")}
             >
               Esqueci minha senha
+            </button>
+          )}
+          {login && (
+            <button
+              type="button"
+              disabled={busy}
+              className="access-forgot"
+              onClick={() => change("resend")}
+            >
+              Reenviar confirmação
             </button>
           )}
           {register && <small>Use pelo menos 8 caracteres.</small>}
@@ -174,6 +186,7 @@ export function Access({ mode, otp, busy, message, change, submit }) {
             </button>
           </div>
         </form>
+        {login && <Providers />}
       </section>
     </main>
   );

@@ -127,6 +127,12 @@ export default function ConnectionDialog({ connection, maps, currentMapId, open,
           os mapas.
         </p>
 
+        <div className="grid grid-cols-2 gap-2 text-xs">
+        <label><input type="checkbox" checked={!!form.confirm} onChange={e=>patch("confirm",e.target.checked)}/> Confirmar antes</label>
+        <label><input type="checkbox" checked={!!form.group} onChange={e=>patch("group",e.target.checked)}/> Grupo (manual)</label>
+        <label>Custo em PV do token<input className="arcane-field" type="number" min={0} value={form.cost||0} onChange={e=>patch("cost",Number(e.target.value))}/></label>
+        <label>Teste d20<input className="arcane-field" type="number" min={0} max={20} value={form.difficulty||0} onChange={e=>patch("difficulty",Number(e.target.value))}/></label>
+        </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar

@@ -26,8 +26,8 @@ export function TestPanel({ character, rules, table, user, bonus = 0, onRolled }
         toast.error("Fórmula de teste inválida para este sistema.");
         return;
       }
-      setResult({ ...outcome, label });
-      await logRoll({ table, character, user, result: outcome, label });
+      const recorded=await logRoll({ table, character, user, result: outcome, label });
+      setResult({...outcome,...recorded,rolls:recorded?.results||outcome.rolls,label});
       onRolled?.();
     } finally {
       setBusy(false);

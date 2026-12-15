@@ -95,7 +95,7 @@ export function regionsCrossed(regions, from, to) {
 /** Custo de deslocamento: vale o maior multiplicador entre as regiões atravessadas. */
 export function terrainCost(regions, from, to) {
   const crossed = regionsCrossed(regions, from, to);
-  const multiplier = crossed.reduce((max, region) => Math.max(max, Number(region.multiplier) || 1), 1);
+  const multiplier = crossed.reduce((max, region) => Math.max(max, Number(region.multiplier) || 1), 0) || 1;
   return { crossed, multiplier };
 }
 

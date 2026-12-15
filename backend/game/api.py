@@ -1,5 +1,9 @@
 import json
 from uuid import UUID
+from django.db import DatabaseError
+from .events import changed
+from .locking import Conflict,exclusive
+from .policy import writable,KINDS,PLAYER_CREATE
 
 from django.conf import settings
 from django.http import Http404
@@ -17,7 +21,7 @@ from .models import Record
 schemas = {
     p.stem: json.loads(p.read_text())["properties"]
     for p in (settings.BASE_DIR.parent / "base44/entities").glob("*.jsonc")
-    if p.stem != "User"
+    if p.stem in KINDS
 }
 independent = {"GameSystem", "GameTable", "ContentItem"}
 
@@ -52,6 +56,8 @@ def allowed(user, row, tables, write=False):
     table = tables.get(row.table)
     if not table or not member(user, table):
         return False
+    if row.kind=="DiceRoll" and row.data.get("visibility")=="private":
+        return own and not write
     if user.pk == table.owner_id:
         return True
     if row.kind == "Character":
@@ -88,8 +94,18 @@ def save(row, data, user):
             isinstance(x, str) for x in members
         ):
             raise ValidationError("Participantes inválidos.")
-    row._history_user = user
-    row.save()
+    row._history_user=user
+    adding=row._state.adding
+    old={}
+    if not adding:
+        old=Record.objects.filter(pk=row.pk).values_list("data",flat=True).first() or {}
+        row._expected=row.version
+    row.version+=1
+    try:row.save(force_update=not adding)
+    except DatabaseError as exc:
+        if not adding and not Record.objects.filter(pk=row.pk,version=row._expected).exists():raise Conflict() from exc
+        raise
+    changed(row,old,user)
     return row.export()
 
 
@@ -136,6 +152,8 @@ class Records(GenericAPIView):
         if not isinstance(fields, dict):
             raise ValidationError("Filtro inválido.")
         rows = live(kind)
+        if kind not in independent and not request.user.is_superuser:
+            rows=rows.filter(table__in=list(tables))
         if fields.get("table_id") and kind not in independent:
             rows = rows.filter(table=str(fields["table_id"]))
         sort = params.get("sort", "-created_date")
@@ -166,11 +184,12 @@ class Records(GenericAPIView):
         values = data.validated_data
         user = request.user
         row = Record(owner=user, kind=kind)
+        table=None
         if kind not in independent:
             table = find("GameTable", values.get("table_id"))
             if not member(user, table) or (
                 user.pk != table.owner_id
-                and kind not in ("Character", "DiceRoll", "JournalEntry")
+                and kind not in PLAYER_CREATE
             ):
                 raise PermissionDenied
             if (
@@ -180,9 +199,12 @@ class Records(GenericAPIView):
             ):
                 raise PermissionDenied
             row.table = str(table.uid)
-            values.update(
-                gm_id=str(table.owner_id), member_ids=table.data.get("members", [])
-            )
+        values=writable(row,values,user,table,True)
+        if table:
+            values.update(table_id=row.table,gm_id=str(table.owner_id),member_ids=table.data.get("members",[]))
+        if kind=="DiceRoll":
+            from .rolling import official
+            values.update(official(values,user))
         if (
             kind == "GameSystem"
             and values.get("scope") == "global"
@@ -201,24 +223,30 @@ class Detail(Records):
     http_method_names = ["get", "patch", "delete", "options", "head"]
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
-    def patch(self, request, kind, uid):
+    def patch(self,request,kind,uid):
+        return self._write(request,kind,uid,False)
+
+    def delete(self,request,kind,uid):
+        return self._write(request,kind,uid,True)
+
+    def _write(self,request,kind,uid,deleting):
+        current=find(kind,uid)
+        with exclusive(current.table or uid):
+            return self._locked(request,kind,uid,deleting)
+
+    def _locked(self,request,kind,uid,deleting):
         row = find(kind, uid)
         if not allowed(request.user, row, self.tables(), True):
             raise PermissionDenied
-        if not isinstance(request.data, dict):
-            raise ValidationError("Objeto esperado.")
-        if (
-            kind == "Character"
-            and request.data.get("status") == "approved"
-            and row.data.get("status") != "approved"
-            and find("GameTable", row.table).owner_id != request.user.pk
-        ):
-            raise PermissionDenied
-        values = {
-            k: v
-            for k, v in request.data.items()
-            if k not in ("table_id", "gm_id", "member_ids")
-        }
+        expected=request.headers.get("If-Match")
+        if expected and expected.strip('"')!=str(row.version):raise Conflict()
+        if kind=="DiceRoll" and not deleting:raise PermissionDenied
+        if deleting:
+            if row.data.get("pending_transfer"):raise Conflict()
+            row.deleted=True
+            save(row,{},request.user)
+            return Response({})
+        values=writable(row,request.data,request.user,self.tables().get(row.table),False)
         if (
             kind == "GameSystem"
             and values.get("scope") == "global"
@@ -227,22 +255,13 @@ class Detail(Records):
             raise PermissionDenied
         return Response(save(row, values, request.user))
 
-    def delete(self, request, kind, uid):
-        row = find(kind, uid)
-        if not allowed(request.user, row, self.tables(), True):
-            raise PermissionDenied
-        row.deleted = True
-        save(row, {}, request.user)
-        return Response({})
-
-
 class Action(GenericAPIView):
     serializer_class = Document
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request, action):
         if action not in (
-            "joinTableByCode",
+            "joinTableByCode","useMapObject","detectTrap","disarmTrap","triggerTrap","tickTerrain","recoverTransfer",
             "moveMapToken",
             "getTableMap",
             "toggleMapDoor",
@@ -266,7 +285,13 @@ class Action(GenericAPIView):
             table = find("GameTable", data.get("tableId"))
             if not member(request.user, table):
                 raise PermissionDenied
-        user = request.user
+        with exclusive(table.uid):
+            table=find("GameTable",table.uid)
+            if action!="joinTableByCode" and not member(request.user,table):raise PermissionDenied
+            if action=="joinTableByCode" and table.data.get("invite_code")!=code:raise PermissionDenied
+            return self.execute(request.user,table,data,action)
+
+    def execute(self,user,table,data,action):
         uid = str(user.pk)
         tid = str(table.uid)
         if action == "joinTableByCode":
@@ -283,7 +308,7 @@ class Action(GenericAPIView):
                 )
                 save(table, {}, user)
                 for row in Record.objects.filter(table=tid, deleted=False):
-                    if "member_ids" in schemas[row.kind]:
+                    if "member_ids" in schemas.get(row.kind,{}):
                         save(row, {"member_ids": table.data["members"]}, user)
             return Response(
                 dict(ok=True, tableId=tid, name=table.data.get("name"), already=already)
@@ -324,7 +349,7 @@ class Action(GenericAPIView):
 
         if action == "runTableAutomations":
             return Response(automations.run(table, user, data, records, save, journal))
-        characters = records("Character") if action == "moveMapToken" else {}
+        characters = records("Character") if action not in ("getTableMap","toggleMapDoor") else {}
         return Response(
             maps.interact(
                 action,

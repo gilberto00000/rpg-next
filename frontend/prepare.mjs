@@ -53,11 +53,3 @@ const end = source.lastIndexOf(
 if (start < 0 || end < start)
   throw Error("Confira a seção de segurança da conta");
 writeFileSync(settings, 'import {Security} from "@/lib/AuthContext";\n' + source.slice(0, start) + "<Security/>" + source.slice(end));
-const map = "src/routes/_authed/tables/$tableId/vtt.jsx";
-writeFileSync(
-  map,
-  readFileSync(map, "utf8").replace(
-    "if (event?.data?.table_id === tableId) ",
-    "",
-  ),
-);

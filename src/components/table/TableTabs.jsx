@@ -11,6 +11,7 @@ const TABS = [
   { segment: "bestiary", label: "Bestiário", gmOnly: true },
   { segment: "scenarios", label: "Cenários" },
   { segment: "journal", label: "Diário" },
+  { segment: "world", label: "Mundo" },
   { segment: "narrative", label: "Narrativa" },
   { segment: "dice", label: "Dados" },
   { segment: "library", label: "Biblioteca" },

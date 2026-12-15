@@ -1,3 +1,4 @@
+import {AudioPanel} from "@/components/vtt/AudioPanel";
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import { isGm, useTable } from "@/hooks/useTableData";
@@ -60,6 +61,7 @@ function TableLayout() {
         </div>
       </div>
 
+      <AudioPanel table={table} gm={gm} />
       <TableTabs tableId={table.id} isGm={gm} />
       <div className="pt-6">
         <Outlet />

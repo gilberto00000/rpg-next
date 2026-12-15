@@ -5,6 +5,6 @@ COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY base44/entities /app/base44/entities
 COPY backend ./
-RUN useradd --create-home quest && mkdir -p media && chown quest media
+RUN useradd --create-home quest && mkdir -p media backups && chown quest media backups
 USER quest
-CMD ["python","manage.py","runserver","0.0.0.0:8000","--noreload"]
+CMD ["daphne","-b","0.0.0.0","-p","8000","config.asgi:application"]

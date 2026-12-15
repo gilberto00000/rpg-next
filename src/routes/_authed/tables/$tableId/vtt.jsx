@@ -1,3 +1,4 @@
+import {InteractionsPanel} from "@/components/vtt/InteractionsPanel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -83,11 +84,18 @@ function VttPage() {
     () => visibleMaps.find((map) => map.id === table?.active_map_id) || visibleMaps[0] || null,
     [visibleMaps, table?.active_map_id],
   );
+  const [previewId,setPreviewId]=useState("")
+  const [playerMap,setPlayerMap]=useState("")
+  const { data: preview }=useQuery({
+    queryKey:["map",tableId,"preview",previewId,activeMap?.id,activeMap?.updated_date],
+    queryFn:()=>getTableMap({data:{tableId,mapId:activeMap.id,asPlayer:previewId}}),
+    enabled:!!(gm&&previewId&&activeMap&&playerView)
+  })
   const { data: safeMap, refetch: refetchSafeMap } = useQuery({
-    queryKey: ["map", tableId],
-    queryFn: () => getTableMap({ data: { tableId } }),
+    queryKey: ["map", tableId,playerMap],
+    queryFn: () => getTableMap({ data: { tableId,mapId:playerMap } }),
     enabled: !!tableId && !gm,
-    refetchInterval: 5000,
+
   });
   const playerDoc = safeMap?.map || null;
   const { doc, apply } = useBattleMapDoc(gm ? activeMap : playerDoc, { readOnly: !gm });
@@ -109,21 +117,6 @@ function VttPage() {
     },
     [apply],
   );
-
-  useEffect(() => {
-    if (!gm) return undefined;
-    const unsubscribe = base44.entities.BattleMap.subscribe((event) => {
-      if (event?.data?.table_id === tableId) queryClient.invalidateQueries({ queryKey: ["maps", tableId] });
-    });
-    return unsubscribe;
-  }, [gm, queryClient, tableId]);
-
-  useEffect(() => {
-    const unsubscribe = base44.entities.GameTable.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ["table", tableId] });
-    });
-    return unsubscribe;
-  }, [queryClient, tableId]);
 
   useEffect(() => {
     const handler = () => setFullscreen(!!document.fullscreenElement);
@@ -403,8 +396,10 @@ function VttPage() {
       toast.error("Selecione um token primeiro.");
       return;
     }
+    if (connection.confirm && !window.confirm("Confirmar viagem?")) return;
+    const group=gm&&connection.group&&window.confirm("Levar o grupo na área da conexão?");
     const result = await travelThroughConnection({
-      data: { tableId, mapId: doc.id, connectionId: connection.id, tokenId: selectedId },
+      data: { tableId, mapId: doc.id, connectionId: connection.id, tokenId: selectedId, group, confirmed:true },
     });
     if (!result?.ok) {
       toast.error(result?.error || "Não foi possível atravessar a conexão.");
@@ -451,6 +446,8 @@ function VttPage() {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {!gm&&mapList.length>1&&<select className="arcane-field w-auto" value={doc?.id} onChange={e=>setPlayerMap(e.target.value)}>{mapList.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>}
+          {gm&&playerView&&<select className="arcane-field w-auto" value={previewId} onChange={e=>setPreviewId(e.target.value)}><option value="">Prévia geral</option>{table.member_info?.map(m=><option key={m.user_id} value={m.user_id}>{m.name}</option>)}</select>}
           {gm && visibleMaps.length > 0 && (
             <select
               className="arcane-field h-9 w-auto py-1 text-xs"
@@ -509,14 +506,14 @@ function VttPage() {
               }`}
             >
               <VttCanvas
-                map={doc}
+                map={playerView&&previewId ? preview?.map||{...doc,tokens:[],objects:[],traps:[]} : doc}
                 view={view}
                 onViewChange={setView}
                 tool={tool}
                 style={style}
                 textValue={style.text}
                 userId={user?.id}
-                isGm={gm}
+                isGm={gm&&!playerView}
                 playerView={playerView}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
@@ -645,6 +642,7 @@ function VttPage() {
               onDelete={deleteConnection}
             />
 
+            <InteractionsPanel userId={user.id} onSelect={setSelectedId} key={doc.id} doc={doc} gm={gm} table={table} token={selectedToken} apply={apply} refresh={()=>gm?queryClient.invalidateQueries({queryKey:["maps",tableId]}):refetchSafeMap()}/>
             <DoorsPanel walls={doc.walls || []} onToggle={toggleDoor} />
 
             <TokenDock

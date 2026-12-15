@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -21,12 +21,7 @@ function DicePage() {
   const { data: table, isLoading } = useTable(tableId);
   const { data: rolls = [] } = useRolls(tableId);
 
-  useEffect(() => {
-    const unsubscribe = base44.entities.DiceRoll.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ["rolls", tableId] });
-    });
-    return unsubscribe;
-  }, [queryClient, tableId]);
+
 
   if (isLoading || !table) return <LoadingBlock />;
 
@@ -36,7 +31,7 @@ function DicePage() {
         <h2 className="mb-4 font-display text-xl text-foreground">Mesa de dados</h2>
         <DicePad
           onRoll={async (result, options) => {
-            await logRoll({
+            const official=await logRoll({
               table,
               character: null,
               user,
@@ -45,7 +40,8 @@ function DicePage() {
               visibility: options.visibility,
             });
             queryClient.invalidateQueries({ queryKey: ["rolls", tableId] });
-            toast.success(`Rolagem registrada: ${result.total}`);
+            toast.success(`Rolagem registrada: ${official.total}`);
+            return {...official,rolls:official.results};
           }}
         />
         <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">

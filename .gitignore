@@ -41,3 +41,5 @@ __pycache__/
 frontend/src/
 frontend/next-env.d.ts
 media/
+
+backend/backups/

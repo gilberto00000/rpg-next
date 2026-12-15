@@ -1,3 +1,4 @@
+import {SYSTEM_SEED} from "@/lib/systemSeed";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -51,7 +52,7 @@ function SystemsPage() {
 
   if (isLoading) return <LoadingBlock />;
 
-  const globals = systems.filter((system) => system.scope === "global");
+  const globals = SYSTEM_SEED.map(seed=>systems.find(system=>system.scope==="global"&&system.key===seed.key)||seed);
   const personal = systems.filter((system) => system.scope !== "global");
 
   const renderCard = (system, isGlobal) => {

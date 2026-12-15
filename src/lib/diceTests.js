@@ -43,6 +43,7 @@ export async function logRoll({ table, character, user, result, label, visibilit
     member_ids: memberIdsOf(table),
     roller_name: user?.full_name || user?.email || "Jogador",
     character_name: character?.name || "",
+    mode: result.mode || "normal",
     formula: result.formula,
     label: label || "",
     results: result.rolls || [],

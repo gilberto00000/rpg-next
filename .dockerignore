@@ -13,3 +13,5 @@ backend/media
 **/*.tsbuildinfo
 **/.env*
 .ruff_cache
+
+backend/backups/

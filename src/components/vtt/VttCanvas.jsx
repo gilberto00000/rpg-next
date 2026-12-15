@@ -188,6 +188,16 @@ export default function VttCanvas({
       });
     }
 
+    for(const item of [...(map.objects||[]),...(map.traps||[])]){
+      ctx.save();
+      ctx.fillStyle=item.kind==="Armadilha"?"#ffb45b":"#aaf8e0";
+      ctx.beginPath();
+      ctx.arc(item.x,item.y,8/zoom,0,Math.PI*2);
+      ctx.fill();
+      ctx.font=(12/zoom)+"px sans-serif";
+      ctx.fillText(item.name,item.x+12/zoom,item.y+4/zoom);
+      ctx.restore();
+    }
     if (visionOn) {
       drawLightGlow(ctx, map, lights);
       if (asPlayer) {

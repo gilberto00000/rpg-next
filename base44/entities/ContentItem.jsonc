@@ -14,7 +14,27 @@
         "condition",
         "item",
         "enemy",
-        "scenario"
+        "scenario",
+        "material",
+        "recipe",
+        "object",
+        "trap",
+        "terrain",
+        "automation",
+        "quest",
+        "dialogue",
+        "faction",
+        "vehicle",
+        "ship",
+        "form",
+        "power",
+        "random",
+        "map",
+        "calendar",
+        "weather",
+        "route",
+        "session",
+        "pack"
       ],
       "enumColors": [
         "blue",
@@ -23,7 +43,27 @@
         "yellow",
         "pink",
         "red",
-        "gray"
+        "gray",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
       ],
       "default": "item"
     },
@@ -57,6 +97,15 @@
     "archived": {
       "type": "boolean",
       "default": false
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 36
+      },
+      "maxItems": 20,
+      "uniqueItems": true
     }
   },
   "rls": {

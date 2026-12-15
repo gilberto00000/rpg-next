@@ -1,0 +1,49 @@
+name: quest-production
+x-server: &server
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  env_file: .env.production
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings_prod
+    BACKUP_DIR: /app/backend/backups
+  volumes:
+    - backups:/app/backend/backups
+services:
+  migrate:
+    <<: *server
+    command: python manage.py migrate --noinput
+  api:
+    <<: *server
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8100:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/api/status/', headers={'Host':'api','X-Forwarded-Proto':'https'}), timeout=5)"]
+      interval: 30s
+      retries: 5
+  worker:
+    <<: *server
+    restart: unless-stopped
+    command: celery -A config worker -l INFO --concurrency=2
+    depends_on:
+      api:
+        condition: service_healthy
+  beat:
+    <<: *server
+    restart: unless-stopped
+    command: celery -A config beat -l INFO --schedule=/tmp/celerybeat-schedule
+    depends_on: [worker]
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports: ["127.0.0.1:3100:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  backups:

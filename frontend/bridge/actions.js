@@ -11,3 +11,4 @@ export const joinTableByCode = ({ data }) =>
 export const runTableAutomations = ({ data }) =>
   request("actions/runTableAutomations/", "POST", data);
 import { request } from "./client";
+export const mapInteraction=({action,data})=>request("actions/"+action+"/","POST",data);
