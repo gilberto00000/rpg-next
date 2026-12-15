@@ -13,20 +13,32 @@ export default function Page() {
     : section === "characters" && id && id !== "new"
       ? "/characters/[characterId]"
       : router.asPath.split("?")[0];
-  const Screen = screens[["/login", "/register", "/forgot-password", "/reset-password"].includes(path) ? "/" : path];
+  const Screen =
+    screens[
+      ["/login", "/register", "/forgot-password", "/reset-password"].includes(
+        path,
+      )
+        ? "/"
+        : path
+    ];
   const Layout = Route.component;
   if (!router.isReady) return null;
+  const view = Screen && (
+    <div key={router.asPath.split("?")[0]} className="quest-view">
+      <Screen />
+    </div>
+  );
   return (
     <Session>
       <AppShell>
         {!Screen ? (
           "Página não encontrada"
         ) : table ? (
-          <Nested.Provider value={<Screen />}>
+          <Nested.Provider value={view}>
             <Layout />
           </Nested.Provider>
         ) : (
-          <Screen />
+          view
         )}
       </AppShell>
     </Session>

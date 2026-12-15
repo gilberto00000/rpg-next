@@ -1,0 +1,369 @@
+.access {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 32px 18px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f7fbff;
+  background: #101b3c;
+  font: 15px/1.5 var(--font-body);
+  color-scheme: dark;
+}
+.quest-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #04142c12, #0b0f291a 55%, #05091f66),
+    url("/valley.webp") center center / cover;
+}
+.quest-sky i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff5cc;
+  box-shadow: 0 0 7px 2px #ffcd8180;
+  opacity: 0.45;
+}
+.quest-sky i:nth-child(even) {
+  width: 2px;
+  height: 2px;
+  background: white;
+  box-shadow: 0 0 5px #adfdff;
+}
+.access-card {
+  width: min(100%, 440px);
+  border-radius: 30px;
+  padding: 40px clamp(24px, 5vw, 48px) 36px;
+  background: linear-gradient(
+    150deg,
+    rgba(65, 98, 142, 0.46),
+    rgba(22, 41, 77, 0.54) 43%,
+    rgba(42, 42, 79, 0.59)
+  );
+  backdrop-filter: blur(24px) saturate(120%);
+  border: 1px solid #dcf5ff55;
+  box-shadow:
+    0 24px 90px #02092466,
+    inset 0 1px 0 #ffffff26;
+}
+.access-brand,
+.access-emblem,
+.access h1 {
+  text-align: center;
+}
+.access-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #ffdfaa;
+}
+.access-emblem svg {
+  width: 48px;
+  filter: drop-shadow(0 0 10px #ffd09144);
+}
+.access-emblem:before,
+.access-emblem:after {
+  content: "";
+  width: 72px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffdfaaad);
+}
+.access-emblem:after {
+  transform: rotate(180deg);
+}
+.access-brand {
+  margin: 12px 0 25px;
+  color: #ffebc7;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.access h1 {
+  font:
+    500 clamp(26px, 6.5vw, 36px) / 1.2 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin-bottom: 20px;
+  text-wrap: balance;
+}
+.access-field {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  border-bottom: 1px solid #d2e4ff66;
+  color: #d2e6f9;
+  min-height: 58px;
+  position: relative;
+}
+.access-field:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: #baf6ff;
+  scale: 0 1;
+  transform-origin: left;
+}
+.access-field:focus-within:after {
+  scale: 1;
+}
+.access-field:focus-within {
+  color: white;
+}
+.access-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 0;
+  font-size: 16px;
+  background: transparent;
+  outline: none;
+  color: white;
+}
+.access-field input::placeholder {
+  color: #e0ebf7;
+  opacity: 1;
+}
+.access-field input:-webkit-autofill {
+  -webkit-text-fill-color: white;
+  transition: background-color 9999s;
+}
+.access button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.access button:focus-visible {
+  outline: 2px solid #fff2c7;
+  outline-offset: 4px;
+  border-radius: 5px;
+}
+.access-field button {
+  width: 40px;
+  height: 42px;
+  margin-right: -8px;
+}
+.access-forgot,
+.access small {
+  font-size: 13px;
+  color: #e3efff;
+  display: block;
+  margin: 14px 0 0 auto;
+}
+.access p {
+  font-size: 14px;
+  color: #f2f7ff;
+  margin: 12px 0;
+}
+.access [role="status"] {
+  border-left: 2px solid #ffdfaa;
+  padding: 7px 12px;
+  background: #10193344;
+  border-radius: 3px;
+}
+.access .access-submit {
+  margin: 28px 0 24px;
+  background: #f8faff;
+  color: #12213e;
+  font-weight: 650;
+  font-size: 16px;
+  gap: 12px;
+  width: 100%;
+  height: 54px;
+  border-radius: 13px;
+  box-shadow: 0 5px 22px #05102b38;
+}
+.access-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #dce6f6;
+}
+.access-switch button {
+  font-weight: 650;
+  color: #ffe4b7;
+}
+.access button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+@media (max-width: 650px) {
+  .quest-sky {
+    background-position: 8% center;
+  }
+  .access-card {
+    padding-block: 32px;
+  }
+}
+@media (max-height: 620px) {
+  .access {
+    padding-block: 16px;
+  }
+  .access-card {
+    padding-block: 20px;
+  }
+  .access-brand {
+    margin: 6px 0 10px;
+  }
+  .access h1 {
+    margin-bottom: 6px;
+  }
+  .access .access-submit {
+    margin-block: 18px;
+  }
+  .access-emblem svg {
+    width: 36px;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 13px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glide {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 15px);
+  }
+  40% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.16;
+    transform: translate(32px, -90px);
+  }
+}
+@keyframes breathe {
+  to {
+    filter: drop-shadow(0 0 12px #ffda9377);
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .access-card {
+    animation: rise 0.65s cubic-bezier(0.2, 0.72, 0.25, 1) backwards;
+  }
+  .access-emblem svg {
+    animation: breathe 3.5s ease-in-out alternate infinite;
+  }
+  .quest-sky i {
+    animation-name: glimmer;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .access form,
+  .quest-view {
+    animation: appear 0.32s ease-out;
+  }
+  .access-field,
+  .access [role="status"],
+  .quest-view > div > section,
+  .quest-view .panel {
+    animation: rise 0.34s ease-out backwards;
+  }
+  .access-field:nth-of-type(2),
+  .quest-view .panel:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .access-field:nth-of-type(3),
+  .quest-view .panel:nth-child(3) {
+    animation-delay: 85ms;
+  }
+  .quest-view .panel:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  aside nav > a,
+  [aria-label="Fechar menu"] {
+    animation: glide 0.28s ease-out backwards;
+  }
+  aside nav > a:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  aside nav > a:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  aside nav > a:nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+  header + .fixed > .bg-sidebar {
+    animation: glide 0.25s ease-out;
+  }
+  :where(button, a, .panel, .arcane-field, [role="tab"]) {
+    transition:
+      color 0.18s,
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s,
+      translate 0.18s,
+      scale 0.18s;
+  }
+  .access-field:after,
+  .access-submit svg,
+  nav a svg {
+    transition:
+      scale 0.24s,
+      translate 0.24s;
+  }
+  button:enabled:active,
+  nav a:active {
+    scale: 0.97;
+  }
+  @media (hover: hover) {
+    .access-submit:hover svg,
+    aside nav a:hover svg {
+      translate: 3px 0;
+    }
+    .access .access-submit:hover {
+      translate: 0 -2px;
+      box-shadow: 0 8px 26px #92ccff44;
+    }
+    .access-forgot:hover,
+    .access-switch button:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .quest-view :is(a, button).panel:hover,
+    .quest-view a:hover > .panel {
+      translate: 0 -3px;
+      box-shadow: 0 8px 25px hsl(var(--primary) / 0.13);
+    }
+    .quest-view button:enabled:hover:not([aria-pressed], .absolute) {
+      translate: 0 -1px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

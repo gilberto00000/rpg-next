@@ -1,4 +1,5 @@
 import "@/index.css";
+import "../bridge/experience.css";
 import { ThemeProvider } from "next-themes";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useState } from "react";
